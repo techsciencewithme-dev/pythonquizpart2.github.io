@@ -1,0 +1,600 @@
+=<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Interview Simulation: Fixed & Expanded</title>
+    
+    <style>
+        /* CSS Styling - Same as before for stunning look */
+        /* --- */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #00796b; /* Teal */
+            --secondary-color: #ffc107; /* Amber */
+            --success-color: #4caf50; /* Green */
+            --error-color: #f44336; /* Red */
+            --bg-color: #e0f2f1; /* Light Teal Background */
+            --card-color: #ffffff;
+            --text-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 2.5em;
+        }
+        
+        #stage-header {
+            font-weight: 700;
+            color: var(--secondary-color);
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        #quiz-box {
+            text-align: left;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* --- Written Part (SA) Styling --- */
+        #code-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: monospace;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+
+        /* --- Oral Part Styling --- */
+        .oral-container {
+            border: 1px dashed var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f4fffd;
+        }
+
+        #speaker-btn {
+            background-color: #e0f7fa;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            font-size: 1.2em;
+            padding: 10px 15px;
+            margin-right: 10px;
+        }
+
+        #speaker-btn:hover {
+            background-color: #b2ebf2;
+        }
+        
+        #speaker-status {
+            font-size: 0.9em;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+
+        /* --- General Buttons & Feedback --- */
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background-color: #004d40;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .feedback-correct {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .feedback-incorrect {
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        .feedback-oral-complete {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .rationale {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--success-color);
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Python Interview Simulation</h1>
+        
+        <div id="stage-header"></div>
+
+        <div id="quiz-box">
+            <h2 id="question-text"></h2>
+            
+            <div id="written-container">
+                <p>Write your Python solution in the box below:</p>
+                <textarea id="code-input" placeholder="def solution(...):"></textarea>
+            </div>
+
+            <div id="oral-container" class="hidden oral-container">
+                <p>Click the speaker icon to hear the question. Explain your answer out loud.</p>
+                <button id="speaker-btn">🔊 Read Question</button>
+                <div id="speaker-status">Status: Ready</div>
+                <div id="oral-question-text" style="margin-top: 15px; font-style: italic; font-size: 1.1em;"></div>
+            </div>
+
+            <div id="feedback-area"></div>
+            
+            <div id="button-container" style="margin-top: 20px;">
+                <button id="submit-btn">Submit Code</button>
+                <button id="oral-complete-btn" class="hidden">Mark Oral Answer Complete</button>
+                <button id="next-btn" class="hidden">Next Question</button>
+            </div>
+        </div>
+        
+        <div id="result-box" class="hidden">
+            <h2>Simulation Complete! ✅</h2>
+            <p id="score-text"></p>
+            <p>For the Oral section, your self-assessed score is based on the number of questions you marked as 'Complete'.</p>
+            <button onclick="location.reload()">Restart Simulation</button>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Logic and Data
+        // ---
+        
+        // --- DATA FOR PART 2 (20 Written/Coding Questions) ---
+        const writtenData = [
+            {
+                question: "Write a statement to create a list named `data` containing the first five prime numbers.",
+                answer: "data = [2, 3, 5, 7, 11]",
+                rationale: "List creation uses square brackets `[]` and comma-separated values."
+            },
+            {
+                question: "Write a statement to check if the length of a list named `items` is greater than 10.",
+                answer: "len(items) > 10",
+                rationale: "The `len()` function returns the number of items in an iterable, combined with the `>` operator for comparison."
+            },
+            {
+                question: "Write a short Python loop that prints out the word 'Python' five times.",
+                answer: "for i in range(5): print('Python')",
+                rationale: "`range(5)` generates numbers from 0 to 4, ensuring 5 iterations."
+            },
+            {
+                question: "Write a statement to create a **tuple** named `coordinates` with the values 10 and 20.",
+                answer: "coordinates = (10, 20)",
+                rationale: "Tuples are created using parentheses `()`."
+            },
+            {
+                question: "Write a statement to add the string 'apple' to the end of a list named `fruits`.",
+                answer: "fruits.append('apple')",
+                rationale: "The `.append()` method adds a single element to the end of a list."
+            },
+            {
+                question: "Write a statement to convert a list named `temp_list` into a set named `temp_set`.",
+                answer: "temp_set = set(temp_list)",
+                rationale: "The built-in `set()` constructor is used for type conversion."
+            },
+            {
+                question: "Write the necessary code to get the element at index 2 from a list named `numbers`.",
+                answer: "numbers[2]",
+                rationale: "List elements are accessed using square bracket notation `[]`."
+            },
+            {
+                question: "Write a statement to remove the value `42` (not the index) from a list named `scores`.",
+                answer: "scores.remove(42)",
+                rationale: "The `.remove()` method finds and removes the *first occurrence* of the specified value."
+            },
+            {
+                question: "Write the starting line of a `for` loop that iterates over a set named `unique_ids`.",
+                answer: "for uid in unique_ids:",
+                rationale: "The basic `for element in collection:` syntax works for sets, lists, and tuples."
+            },
+            {
+                question: "Write a statement to assign the value `1.5` to a variable named `pi_approx`.",
+                answer: "pi_approx = 1.5",
+                rationale: "Simple variable assignment using the `=` operator."
+            },
+            {
+                question: "Write a statement to create an **empty set** named `empty_set`.",
+                answer: "empty_set = set()",
+                rationale: "An empty set cannot be created with `{}` (which creates an empty dictionary), so the `set()` constructor is required."
+            },
+            {
+                question: "Write a list comprehension that creates a list of squared numbers from 1 to 5.",
+                answer: "[x**2 for x in range(1, 6)]",
+                rationale: "List comprehensions offer a concise way to create lists. `x**2` is the expression, `range(1, 6)` provides the iteration."
+            },
+            {
+                question: "Given `t = (1, 2, 3)`, write the statement to count how many times the number `2` appears in `t`.",
+                answer: "t.count(2)",
+                rationale: "Tuples (like lists) have a `.count()` method for counting element occurrences."
+            },
+            {
+                question: "Write a statement using the `in` keyword to check if `data_point` is present in `my_set`.",
+                answer: "data_point in my_set",
+                rationale: "The `in` keyword is the most Pythonic way to test for membership."
+            },
+            {
+                question: "Write the header for a `while` loop that continues as long as a variable `is_running` is `True`.",
+                answer: "while is_running:",
+                rationale: "A `while` loop executes as long as its condition remains True."
+            },
+            {
+                question: "Write the command to remove and return the last element of a list named `stack`.",
+                answer: "stack.pop()",
+                rationale: "The `.pop()` method removes and returns the element at a specified index (defaults to the last index)."
+            },
+            {
+                question: "Write a statement that creates a variable `is_logged_in` and sets it to the boolean value `False`.",
+                answer: "is_logged_in = False",
+                rationale: "Python uses capitalized boolean literals: `True` and `False`."
+            },
+            {
+                question: "Write a statement to find the difference between `set_A` and `set_B` using a mathematical operator.",
+                answer: "set_A - set_B",
+                rationale: "The subtraction operator `-` performs the set difference operation."
+            },
+            {
+                question: "Write a statement that reverses the order of elements in a list named `sequence` in place.",
+                answer: "sequence.reverse()",
+                rationale: "The `.reverse()` method modifies the list in place (without returning a new list)."
+            },
+            {
+                question: "Write the keyword used within a loop to exit the loop completely, regardless of the loop condition.",
+                answer: "break",
+                rationale: "The `break` statement immediately terminates the loop."
+            }
+        ];
+
+        // --- DATA FOR PART 3 (20 Oral/Conceptual Questions) ---
+        const oralData = [
+            {
+                question: "Explain the concept of **immutability** in the context of Python data types. Which common type is the primary example?",
+                concept: "Immutability",
+                rationale: "Immutability means the object cannot be changed after creation. The primary immutable ordered type is the **Tuple**. If you try to change an element, you get a `TypeError`."
+            },
+            {
+                question: "Describe the function of the **`pass`** statement in Python and give one common use case.",
+                concept: "The pass Statement",
+                rationale: "`pass` is a null operation; nothing happens when it executes. It's used as a placeholder where syntax requires a statement, but no code action is needed (e.g., in an empty function or loop body)."
+            },
+            {
+                question: "What is **list slicing**, and how would you use negative indices in a slice?",
+                concept: "List Slicing",
+                rationale: "List slicing extracts a portion of a list using `[start:stop:step]`. Negative indices count from the end of the list, where `-1` is the last element."
+            },
+            {
+                question: "Explain the difference in how Python stores data in a **List** versus a **Set**.",
+                concept: "List vs Set Storage",
+                rationale: "A **List** is an ordered sequence and maintains the insertion order and duplicates. A **Set** is an unordered collection that uses **hashing** to ensure all elements are unique and allow for fast lookup."
+            },
+            {
+                question: "What does the `range()` function return, and how is it typically used in a `for` loop?",
+                concept: "range() Function",
+                rationale: "It returns a **range object**, which is an immutable sequence of numbers. It's used in `for` loops to specify the number of iterations or to iterate over a specific sequence of integers."
+            },
+            {
+                question: "How can you use a tuple as a **key** in a Python dictionary?",
+                concept: "Tuples as Dictionary Keys",
+                rationale: "You can use a tuple as a key because tuples are **immutable** and therefore **hashable**. Lists, being mutable, cannot be used as dictionary keys."
+            },
+            {
+                question: "What is the key difference between the list methods `.append()` and `.extend()`?",
+                concept: "List Modification Methods",
+                rationale: "`.append(element)` adds the *entire element* (e.g., another list) as a single item to the end. `.extend(iterable)` adds *each individual item* from the iterable to the end of the list."
+            },
+            {
+                question: "Explain the concept of variable **shadowing** (or local vs. global scope) in Python.",
+                concept: "Variable Scope",
+                rationale: "Shadowing occurs when a local variable inside a function has the same name as a global variable. The function uses the local variable, effectively 'shadowing' the global one unless the `global` keyword is used."
+            },
+            {
+                question: "What is the purpose of the set operation **symmetric difference**?",
+                concept: "Set Operations",
+                rationale: "Symmetric difference (`A ^ B` or `A.symmetric_difference(B)`) returns all elements that are in *either* set, but **not** in their intersection (i.e., elements unique to A and elements unique to B)."
+            },
+            {
+                question: "How do you define a single-element tuple, for example, a tuple containing only the number 5?",
+                concept: "Single-Element Tuple",
+                rationale: "You must include a trailing comma: `t = (5,)` or `t = 5,`. Without the comma, Python treats it as just a numeric expression grouped by parentheses."
+            },
+            {
+                question: "Describe the use case for the `del` keyword with respect to lists.",
+                concept: "del Keyword",
+                rationale: "The `del` keyword is used to remove an item from a list by its **index** (`del my_list[2]`) or to delete a variable or object entirely."
+            },
+            {
+                question: "Explain why sets are generally **unordered**.",
+                concept: "Set Ordering",
+                rationale: "Sets are optimized for membership testing and use hashing. Their internal structure is not based on sequential indices, so the order of elements when iterating is arbitrary and not guaranteed."
+            },
+            {
+                question: "What is a **Boolean** type, and what values can it hold?",
+                concept: "Boolean Type",
+                rationale: "A Boolean (`bool`) is a data type that represents logical values. It can only hold one of two values: `True` or `False` (case-sensitive and capitalized)."
+            },
+            {
+                question: "Give an example of a situation where you would need to use a nested loop (a loop inside another loop).",
+                concept: "Nested Loops",
+                rationale: "A common example is iterating over elements in a **2D list** (matrix), or when you need to perform every combination of items between two separate lists (e.g., generating a multiplication table)."
+            },
+            {
+                question: "When initializing a new list, why is it better practice to use `[]` instead of `list()`?",
+                concept: "List Initialization Best Practice",
+                rationale: "Using the literal `[]` is generally faster and more readable than calling the constructor `list()`. The constructor is better used for type conversion (e.g., `list('hello')`)."
+            },
+            {
+                question: "What happens if a `while` loop condition is always true?",
+                concept: "Infinite Loop",
+                rationale: "It results in an **infinite loop**, where the program keeps executing the loop body indefinitely until manually interrupted (e.g., with Ctrl+C) or the program runs out of memory/resources."
+            },
+            {
+                question: "Explain the concept of **tuple unpacking**.",
+                concept: "Tuple Unpacking",
+                rationale: "Tuple unpacking allows you to assign elements of a tuple (or any sequence) to multiple variables simultaneously, like `a, b, c = my_tuple`."
+            },
+            {
+                question: "How does the set operation **union** handle duplicate elements?",
+                concept: "Set Union",
+                rationale: "The union operation (`A | B` or `A.union(B)`) combines all unique elements from both sets. **Duplicates are inherently removed** because a set cannot contain duplicates."
+            },
+            {
+                question: "What is the key difference between the floor division operator (`//`) and the regular division operator (`/`)?",
+                concept: "Division Operators",
+                rationale: "Regular division (`/`) always returns a **float** (e.g., `10/3` is 3.33...). Floor division (`//`) returns the **largest whole integer** less than or equal to the result (e.g., `10//3` is 3)."
+            },
+            {
+                question: "Explain the primary reason Python uses **indentation** instead of curly braces or keywords to define blocks of code.",
+                concept: "Python Indentation",
+                rationale: "Python uses indentation (usually four spaces) to define code blocks (functions, loops, conditionals) to enforce code readability and a clean style. This is known as the 'Off-side rule'."
+            }
+        ];
+
+        let currentStage = 'written'; // 'written' or 'oral'
+        let currentWrittenIndex = 0;
+        let currentOralIndex = 0;
+        let score = { written: 0, oral: 0 };
+        
+        const stageHeader = document.getElementById('stage-header');
+        const questionTextElement = document.getElementById('question-text');
+        const writtenContainer = document.getElementById('written-container');
+        const oralContainer = document.getElementById('oral-container');
+        const oralQuestionText = document.getElementById('oral-question-text');
+        const codeInput = document.getElementById('code-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const oralCompleteBtn = document.getElementById('oral-complete-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const resultBox = document.getElementById('result-box');
+        const quizBox = document.getElementById('quiz-box');
+        const scoreText = document.getElementById('score-text');
+        const speakerBtn = document.getElementById('speaker-btn');
+        const speakerStatus = document.getElementById('speaker-status');
+
+        // Text-to-Speech Setup (FIXED)
+        const synth = window.speechSynthesis;
+        let utterance = null;
+        
+        // Function to normalize user input for rough grading
+        const normalizeInput = (s) => s.replace(/\s/g, '').toLowerCase().replace(/"|'|:|;|,|\(|\)|\[|\]/g, '');
+
+
+        function loadQuestion() {
+            feedbackArea.innerHTML = '';
+            nextBtn.classList.add('hidden');
+            
+            if (synth.speaking) synth.cancel(); // Stop speech when loading new question
+
+            if (currentStage === 'written') {
+                if (currentWrittenIndex >= writtenData.length) {
+                    currentStage = 'oral';
+                    currentOralIndex = 0;
+                    loadQuestion(); // Move to the next stage
+                    return;
+                }
+                
+                const currentQ = writtenData[currentWrittenIndex];
+                stageHeader.textContent = `Part 2: Written/Coding Challenge (${currentWrittenIndex + 1} of ${writtenData.length})`;
+                questionTextElement.textContent = `Challenge ${currentWrittenIndex + 1}: ${currentQ.question}`;
+                
+                writtenContainer.classList.remove('hidden');
+                oralContainer.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                oralCompleteBtn.classList.add('hidden');
+                
+                codeInput.value = '';
+                codeInput.disabled = false;
+                submitBtn.disabled = false;
+
+            } else if (currentStage === 'oral') {
+                if (currentOralIndex >= oralData.length) {
+                    showResults();
+                    return;
+                }
+
+                const currentQ = oralData[currentOralIndex];
+                stageHeader.textContent = `Part 3: Oral/Conceptual Test (${currentOralIndex + 1} of ${oralData.length})`;
+                questionTextElement.textContent = `Conceptual Question ${currentOralIndex + 1}: ${currentQ.concept}`;
+                oralQuestionText.textContent = currentQ.question;
+                speakerStatus.textContent = 'Status: Ready';
+                
+                writtenContainer.classList.add('hidden');
+                oralContainer.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                oralCompleteBtn.classList.remove('hidden');
+                
+                oralCompleteBtn.disabled = false;
+                speakerBtn.disabled = false;
+            }
+        }
+
+        function handleSubmitWritten() {
+            const currentQ = writtenData[currentWrittenIndex];
+            const userAnswer = codeInput.value.trim();
+            
+            if (!userAnswer) {
+                alert("Please write your code solution before submitting!");
+                return;
+            }
+            
+            // Simple keyword check for accuracy against the expected answer
+            const normAnswer = normalizeInput(currentQ.answer);
+            const normUser = normalizeInput(userAnswer);
+
+            // Check if the user's normalized answer contains the key parts of the expected answer
+            let isCorrect = normUser.includes(normAnswer) || normAnswer.includes(normUser);
+            
+            if (isCorrect) {
+                score.written++;
+            }
+            
+            // Disable input and buttons
+            codeInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+
+            let feedbackHTML = isCorrect 
+                ? `<p class="feedback-correct">✅ Code Submitted! Your solution is conceptually correct.</p>`
+                : `<p class="feedback-incorrect">❌ Code Submitted. Review the expected method or syntax.</p>`;
+            
+            feedbackHTML += `<div class="rationale"><strong>Expected Solution Concept:</strong> <code>${currentQ.answer}</code></div>`;
+            feedbackHTML += `<div class="rationale"><strong>Concept Explanation:</strong> ${currentQ.rationale}</div>`;
+            
+            feedbackArea.innerHTML = feedbackHTML;
+        }
+
+        function handleOralComplete() {
+            score.oral++;
+            
+            // Disable button and show feedback
+            oralCompleteBtn.disabled = true;
+            oralCompleteBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            speakerBtn.disabled = true;
+
+            const currentQ = oralData[currentOralIndex];
+            
+            let feedbackHTML = `<p class="feedback-oral-complete">💡 Oral Answer Marked Complete! (Self-Assessed Score: ${score.oral}/${oralData.length})</p>`;
+            feedbackHTML += `<div class="rationale"><strong>Key Conceptual Point:</strong> ${currentQ.concept}</div>`;
+            feedbackHTML += `<div class="rationale"><strong>Detailed Explanation:</strong> ${currentQ.rationale}</div>`;
+            
+            feedbackArea.innerHTML = feedbackHTML;
+        }
+
+        function handleNext() {
+            if (currentStage === 'written') {
+                currentWrittenIndex++;
+            } else if (currentStage === 'oral') {
+                currentOralIndex++;
+            }
+            loadQuestion();
+        }
+
+        function speakQuestion() {
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            const text = oralQuestionText.textContent;
+            utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; 
+            
+            utterance.onstart = () => { speakerStatus.textContent = 'Status: Speaking...'; speakerBtn.disabled = true; };
+            utterance.onend = () => { speakerStatus.textContent = 'Status: Question read.'; speakerBtn.disabled = false; };
+            utterance.onerror = (event) => { 
+                speakerStatus.textContent = `Status: Error (Code: ${event.error}). Please check browser permissions.`; 
+                speakerBtn.disabled = false; 
+            };
+            
+            synth.speak(utterance);
+        }
+
+        function showResults() {
+            quizBox.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+            
+            const totalWritten = writtenData.length;
+            const totalOral = oralData.length;
+            
+            scoreText.innerHTML = `
+                <p><strong>Part 2 (Written Challenges):</strong> ${score.written} / ${totalWritten} (${Math.round((score.written / totalWritten) * 100)}%)</p>
+                <p><strong>Part 3 (Oral Concepts):</strong> ${score.oral} / ${totalOral} (Self-Assessed Completion)</p>
+                <hr style="margin-top: 10px;">
+                <p>Total Questions Completed: ${score.written + score.oral} / ${totalWritten + totalOral}</p>
+                <p>Keep studying those Python fundamentals!</p>
+            `;
+        }
+
+        // --- Event Listeners ---
+        submitBtn.addEventListener('click', handleSubmitWritten);
+        oralCompleteBtn.addEventListener('click', handleOralComplete);
+        nextBtn.addEventListener('click', handleNext);
+        speakerBtn.addEventListener('click', speakQuestion);
+
+        // Initialize the simulation
+        loadQuestion();
+    </script>
+</body>
+</html>
